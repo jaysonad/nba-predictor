@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { GameCard, ModelStrip, Reactions, Sources, Wire } from './components'
-import { useLive } from './useLive'
+import { SNAPSHOT, useLive } from './useLive'
 
 export default function App() {
   const { state, metrics, error, connected } = useLive()
-  const [now, setNow] = useState(() => Date.now())
+  const [tick, setNow] = useState(() => Date.now())
+  // in the snapshot, "x minutes ago" is measured from when the snapshot was taken
+  const now = SNAPSHOT && state ? Date.parse(state.now) : tick
   const [flash, setFlash] = useState<Set<string>>(new Set())
   const lastReaction = useRef<number | null>(null)
 
@@ -38,9 +40,17 @@ export default function App() {
         </div>
         <div className="mast-right">
           <p className="date">{day}</p>
-          {state && <Sources list={state.sources} connected={connected} />}
+          {state && <Sources list={state.sources} connected={connected} snapshot={SNAPSHOT} />}
         </div>
       </header>
+
+      {SNAPSHOT && state && (
+        <p className="snapshot">
+          <b>Snapshot</b> taken {new Date(state.now).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}.
+          The live version runs a .NET API that polls injury feeds; this web copy is frozen.{' '}
+          <a href="https://github.com/jaysonad/nba-predictor" target="_blank" rel="noopener noreferrer">Code and setup on GitHub</a>
+        </p>
+      )}
 
       {error && <p className="error">Can't reach the API ({error}). Is the .NET API running on port 5080?</p>}
 

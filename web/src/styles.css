@@ -67,6 +67,11 @@ h1 span { color: var(--tang); font-style: italic; }
 .sources li.wait::before { background: var(--tang); }
 .sources li.off { opacity: .6; }
 
+.snapshot {
+  margin: -8px 0 22px; padding: 10px 14px; font-size: 13px; color: var(--ink-dim);
+  background: var(--tang-soft); border-left: 3px solid var(--tang); border-radius: 0 4px 4px 0;
+}
+.snapshot b { color: var(--tang); text-transform: uppercase; font: 700 11px var(--mono); letter-spacing: .08em; margin-right: 6px; }
 .error { background: #ff5d6c1a; border-left: 3px solid var(--red); padding: 10px 14px; margin: 0 0 20px; }
 
 /* ---------- layout ---------- */

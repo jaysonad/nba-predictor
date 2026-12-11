@@ -10,3 +10,4 @@ web/dist/
 .env
 data/live.sqlite3*
 data/*.log
+.vercel

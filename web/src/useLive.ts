@@ -7,6 +7,9 @@ async function getJson<T>(url: string): Promise<T> {
   return r.json() as Promise<T>
 }
 
+/** Built with VITE_SNAPSHOT=1 (the Vercel demo): read a frozen export instead of the live .NET API. */
+export const SNAPSHOT = import.meta.env.VITE_SNAPSHOT === '1'
+
 /** Live state: refetched the moment the API pushes a "changed" server-sent event (plus a slow safety poll). */
 export function useLive() {
   const [state, setState] = useState<LiveState | null>(null)
@@ -16,6 +19,11 @@ export function useLive() {
 
   useEffect(() => {
     let alive = true
+    if (SNAPSHOT) {
+      getJson<LiveState>('./snapshot/state.json').then(s => alive && setState(s)).catch(e => alive && setError(String(e.message ?? e)))
+      getJson<Metrics>('./snapshot/metrics.json').then(m => alive && setMetrics(m)).catch(() => {})
+      return () => { alive = false }
+    }
     const load = () =>
       getJson<LiveState>('/api/state')
         .then(s => { if (alive) { setState(s); setError(null) } })

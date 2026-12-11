@@ -137,10 +137,10 @@ export function Wire({ items, now }: { items: FeedItem[]; now: number }) {
   )
 }
 
-export function Sources({ list, connected }: { list: SourceHealth[]; connected: boolean }) {
+export function Sources({ list, connected, snapshot = false }: { list: SourceHealth[]; connected: boolean; snapshot?: boolean }) {
   return (
     <ul className="sources">
-      <li className={connected ? 'ok' : 'bad'}>live push</li>
+      {snapshot ? <li className="wait">snapshot</li> : <li className={connected ? 'ok' : 'bad'}>live push</li>}
       {list.map(s => (
         <li key={s.name} className={!s.enabled ? 'off' : s.lastError ? 'bad' : s.lastOk ? 'ok' : 'wait'}
             title={s.lastError ?? (s.lastOk ? `last read ${clock(s.lastOk)}, ${s.lastCount} items, ${s.lastFetchMs.toFixed(0)} ms` : 'starting')}>

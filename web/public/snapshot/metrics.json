@@ -1,0 +1,63 @@
+{
+  "trainSeasons": "2014-15 to 2021-22",
+  "testSeasons": "2022-23 to 2025-26",
+  "test": {
+    "alwaysHome": {
+      "games": 4910,
+      "logLoss": 0.6874,
+      "brier": 0.2471,
+      "accuracy": 0.5556
+    },
+    "elo": {
+      "games": 4910,
+      "logLoss": 0.6271,
+      "brier": 0.2184,
+      "accuracy": 0.6517
+    },
+    "logistic": {
+      "games": 4910,
+      "logLoss": 0.6141,
+      "brier": 0.2131,
+      "accuracy": 0.6637
+    }
+  },
+  "perSeason": {
+    "2022-23": {
+      "games": 1230,
+      "logLoss": 0.644,
+      "brier": 0.2261,
+      "accuracy": 0.6374
+    },
+    "2023-24": {
+      "games": 1230,
+      "logLoss": 0.6092,
+      "brier": 0.2111,
+      "accuracy": 0.6593
+    },
+    "2024-25": {
+      "games": 1225,
+      "logLoss": 0.606,
+      "brier": 0.2098,
+      "accuracy": 0.6678
+    },
+    "2025-26": {
+      "games": 1225,
+      "logLoss": 0.5971,
+      "brier": 0.2052,
+      "accuracy": 0.6906
+    },
+    "2026-27": {
+      "games": 350,
+      "logLoss": 0.6361,
+      "brier": 0.2231,
+      "accuracy": 0.6286
+    }
+  },
+  "coefficients": {
+    "eloDiffPer100": 0.5311673477653258,
+    "restDiff": 0.04194166428633516,
+    "b2bHome": -0.11735344443995151,
+    "b2bAway": 0.21892458377712481,
+    "intercept": 0.2798388313423007
+  }
+}
