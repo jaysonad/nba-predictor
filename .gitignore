@@ -1,0 +1,12 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+# Node
+node_modules/
+web/dist/
+# local runtime data and secrets
+.env
+data/live.sqlite3*
+data/*.log

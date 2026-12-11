@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NbaPredictor.Api/NbaPredictor.Api.csproj" />
+    <Project Path="src/NbaPredictor.Core/NbaPredictor.Core.csproj" />
+    <Project Path="src/NbaPredictor.Tools/NbaPredictor.Tools.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NbaPredictor.Tests/NbaPredictor.Tests.csproj" />
+  </Folder>
+</Solution>
