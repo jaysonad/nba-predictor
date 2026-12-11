@@ -4,6 +4,8 @@ NBA win probabilities that update the moment injury news lands.
 
 A C# / .NET 10 backend trains an Elo + logistic-regression model on 13 seasons of real games, estimates how much each player is worth, and watches injury feeds. When a player's status changes, it recomputes every affected game in about a millisecond and logs the before/after. A React + TypeScript front end (Node / Vite) shows tonight's games, how each probability moved, and the news that moved it, pushed live over server-sent events.
 
+**Demo (frozen snapshot):** https://nba-predictor-liard.vercel.app. The live version needs the .NET API running, see [Run](#run).
+
 ![dashboard](docs/dashboard.png)
 
 > For learning and analysis only. This is not betting advice.
