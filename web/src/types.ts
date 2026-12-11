@@ -2,7 +2,9 @@ export type Status = 'out' | 'doubtful' | 'questionable' | 'probable' | 'availab
 
 export interface Missing { name: string; status: Status; eloLost: number; eloShift: number }
 
-export interface Side { abbr: string; elo: number; lost: number; score: number; missing: Missing[] }
+export interface RosterPlayer { name: string; status: Status; eloShift: number; mpg: number }
+
+export interface Side { abbr: string; elo: number; lost: number; score: number; missing: Missing[]; roster?: RosterPlayer[] }
 
 export interface HistoryPoint {
   time: string; p: number; note: string | null
@@ -30,7 +32,7 @@ export interface SourceHealth {
 }
 
 export interface LiveState {
-  now: string; day: string; games: GameView[]; feed: FeedItem[]; reactions: Reaction[]; sources: SourceHealth[]
+  now: string; day: string; eloCoef?: number; games: GameView[]; feed: FeedItem[]; reactions: Reaction[]; sources: SourceHealth[]
 }
 
 export interface Scores { games: number; logLoss: number; brier: number; accuracy: number }

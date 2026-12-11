@@ -235,6 +235,9 @@ public sealed class Predictor(ModelFile m)
     readonly Logistic _lr = new(m.Coef, m.Intercept);
     readonly Dictionary<string, DateOnly> _last = m.LastPlayed.ToDictionary(kv => kv.Key, kv => DateOnly.Parse(kv.Value));
 
+    /// <summary>Logit change per 100 Elo points: lets the browser run what-if scenarios without the server.</summary>
+    public double EloCoefPer100 => m.Coef[0];
+
     public double Rating(string team) => m.Elo.GetValueOrDefault(team, Settings.EloMean);
 
     public double Prob(string home, string away, DateOnly day, double eloLostHome = 0, double eloLostAway = 0)

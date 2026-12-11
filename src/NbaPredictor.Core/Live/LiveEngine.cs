@@ -125,6 +125,9 @@ public sealed class LiveEngine : IDisposable
                 var ad = new List<object>();
                 var lh = EloLost(g.Home, st, hd);
                 var la = EloLost(g.Away, st, ad);
+                object Roster(string team) => _players.Values.Where(pl => pl.Team == team && pl.EloShift >= 3)
+                    .OrderByDescending(pl => pl.EloShift).Take(8)
+                    .Select(pl => new { pl.Name, status = st.GetValueOrDefault(pl.Id, "available"), pl.EloShift, pl.Mpg }).ToList();
                 var history = _store.Query("""
                     SELECT p.time, p.p_home AS p, p.note, i.source, i.player_name AS player, i.status
                     FROM predictions p LEFT JOIN items i ON i.id = p.item_id
@@ -134,8 +137,8 @@ public sealed class LiveEngine : IDisposable
                 return new
                 {
                     g.Id, start = g.Start, g.State, g.Detail,
-                    home = new { abbr = g.Home, elo = Math.Round(_predictor.Rating(g.Home)), lost = Math.Round(lh, 1), score = g.HomeScore, missing = hd },
-                    away = new { abbr = g.Away, elo = Math.Round(_predictor.Rating(g.Away)), lost = Math.Round(la, 1), score = g.AwayScore, missing = ad },
+                    home = new { abbr = g.Home, elo = Math.Round(_predictor.Rating(g.Home)), lost = Math.Round(lh, 1), score = g.HomeScore, missing = hd, roster = Roster(g.Home) },
+                    away = new { abbr = g.Away, elo = Math.Round(_predictor.Rating(g.Away)), lost = Math.Round(la, 1), score = g.AwayScore, missing = ad, roster = Roster(g.Away) },
                     pHome = _store.LastProb(g.Id) ?? _predictor.Prob(g.Home, g.Away, g.Day, lh, la),
                     history,
                 };
@@ -155,6 +158,7 @@ public sealed class LiveEngine : IDisposable
             {
                 now = DateTimeOffset.UtcNow,
                 day = (_games.FirstOrDefault()?.Day ?? DateOnly.FromDateTime(Settings.TodayEastern())).ToString("yyyy-MM-dd"),
+                eloCoef = _predictor.EloCoefPer100,
                 games, feed, reactions,
                 sources = _health.Values.OrderBy(h => h.Name),
             };
