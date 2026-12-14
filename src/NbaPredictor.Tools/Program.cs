@@ -50,6 +50,12 @@ switch (cmd)
         Log($"{parsed.Count} rows");
         break;
 
+    case "nightly":
+        // Same refresh the hosted API runs every morning: new ESPN finals -> refit model.
+        using (var http = new HttpClient { Timeout = TimeSpan.FromSeconds(30) })
+            await NbaPredictor.Core.Live.NightlyRefresh.RunAsync(http, Log, CancellationToken.None);
+        break;
+
     default:
         Log("commands: fetch [--refresh] | train | impact | inject \"Player Name\" <out|doubtful|questionable|probable|available>");
         break;

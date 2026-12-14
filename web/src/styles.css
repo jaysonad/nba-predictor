@@ -187,7 +187,7 @@ h1 { margin: 0; font: 800 28px/1.1 var(--display); letter-spacing: -.01em; }
 .tl-readout { display: flex; align-items: baseline; gap: 12px; margin-bottom: 6px; font-size: 13px; }
 .tl-p { font: 800 30px var(--display); min-width: 70px; }
 .tl-readout small { color: var(--muted); }
-.tl-svg { width: 100%; height: auto; display: block; cursor: crosshair; touch-action: none; }
+.tl-svg { width: 100%; height: auto; display: block; cursor: none; touch-action: none; }
 .grid { stroke: var(--line); stroke-width: 1; }
 .grid.mid { stroke-dasharray: 3 5; stroke: #b9aa8b; }
 .axis { font: 600 10px var(--mono); fill: var(--muted); }
@@ -197,8 +197,7 @@ h1 { margin: 0; font: 800 28px/1.1 var(--display); letter-spacing: -.01em; }
 .tl-dot.tag-out { fill: var(--red); } .tl-dot.tag-doubtful { fill: var(--orange); } .tl-dot.tag-questionable { fill: var(--amber); }
 .tl-dot.tag-probable { fill: var(--teal); } .tl-dot.tag-available { fill: var(--green); }
 .tl-dot.base { opacity: .45; }
-.tl-cursor { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 3; }
-.tl-knob { fill: var(--lime); stroke: var(--ink); stroke-width: 2.5; transition: cx .12s, cy .12s; }
+.tl-knob { fill: var(--lime); stroke: var(--ink); stroke-width: 2.5; transition: cy .15s ease-out; filter: drop-shadow(0 2px 4px #0000003d); }
 
 .wi-head { display: flex; justify-content: space-between; align-items: flex-end; }
 .wi-label { display: block; font: 700 10px var(--mono); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }

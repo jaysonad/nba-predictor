@@ -47,10 +47,10 @@
       "accuracy": 0.6906
     },
     "2026-27": {
-      "games": 350,
-      "logLoss": 0.6361,
-      "brier": 0.2231,
-      "accuracy": 0.6286
+      "games": 365,
+      "logLoss": 0.6357,
+      "brier": 0.2229,
+      "accuracy": 0.6329
     }
   },
   "coefficients": {

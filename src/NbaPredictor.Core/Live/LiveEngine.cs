@@ -13,12 +13,12 @@ public sealed class LiveEngine : IDisposable
 {
     readonly object _lock = new();
     readonly LiveStore _store;
-    readonly Predictor _predictor;
-    readonly Dictionary<int, Player> _players;
+    Predictor _predictor;
+    Dictionary<int, Player> _players;
     readonly Dictionary<string, SourceHealth> _health = [];
     List<ScheduledGame> _games = [];
 
-    public Roster Roster { get; }
+    public Roster Roster { get; private set; }
     public event Action? Changed;
 
     public LiveEngine(string dbPath)
@@ -31,6 +31,25 @@ public sealed class LiveEngine : IDisposable
     }
 
     public void Dispose() => _store.Dispose();
+
+    /// <summary>Re-read model.json and the player table after a nightly refresh, then re-price today's games.</summary>
+    public void ReloadModel()
+    {
+        var predictor = new Predictor(Trainer.Load());
+        var players = PlayerImpact.Load();
+        lock (_lock)
+        {
+            _predictor = predictor;
+            _players = players.ToDictionary(p => p.Id);
+            Roster = new Roster(players);
+            foreach (var g in _games.Where(g => g.State == "pre"))
+            {
+                var (p, lh, la) = Compute(g);
+                _store.AddPrediction(g.Id, DateTimeOffset.UtcNow, p, lh, la, null, "model refresh");
+            }
+        }
+        Changed?.Invoke();
+    }
 
     public void SetGames(List<ScheduledGame> games)
     {

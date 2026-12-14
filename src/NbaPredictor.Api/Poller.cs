@@ -12,7 +12,7 @@ public sealed class Poller(LiveEngine engine, IEnumerable<IInjurySource> sources
 {
     protected override Task ExecuteAsync(CancellationToken ct)
     {
-        var tasks = new List<Task> { ScheduleLoop(ct) };
+        var tasks = new List<Task> { ScheduleLoop(ct), NightlyLoop(ct) };
         foreach (var s in sources)
         {
             engine.ReportHealth(new SourceHealth(s.Name, s.Enabled, null, s.Enabled ? null : "disabled (no credentials)", 0, 0));
@@ -36,6 +36,31 @@ public sealed class Poller(LiveEngine engine, IEnumerable<IInjurySource> sources
             }
             catch (Exception e) when (e is not OperationCanceledException) { log.LogWarning("schedule: {Msg}", e.Message); }
             await Task.Delay(TimeSpan.FromMinutes(5), ct);
+        }
+    }
+
+    /// <summary>Every morning (10:00 UTC, after the last West Coast game) add new finals and refit the model.</summary>
+    async Task NightlyLoop(CancellationToken ct)
+    {
+        var http = factory.CreateClient("feeds");
+        // catch up straight away if the data is more than two days old (e.g. after a long outage)
+        var stale = HistoricalData.LoadGames().Max(g => g.Date) < DateOnly.FromDateTime(Settings.TodayEastern()).AddDays(-2);
+        while (!ct.IsCancellationRequested)
+        {
+            if (!stale)
+            {
+                var now = DateTime.UtcNow;
+                var next = now.Date.AddHours(10);
+                if (next <= now) next = next.AddDays(1);
+                await Task.Delay(next - now, ct);
+            }
+            stale = false;
+            try
+            {
+                await NightlyRefresh.RunAsync(http, m => log.LogInformation("{Msg}", m), ct);
+                engine.ReloadModel();
+            }
+            catch (Exception e) when (e is not OperationCanceledException) { log.LogWarning("nightly refresh failed: {Msg}", e.Message); }
         }
     }
 

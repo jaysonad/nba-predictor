@@ -118,3 +118,19 @@ Copy `.env.example` to `.env`. It's git-ignored and read at start-up, and real e
 - **No in-game model.** Probabilities are pre-game. Live scores are shown, but nothing is updated from them.
 - stats.nba.com is an unofficial, undocumented endpoint and may change or rate-limit.
 - For learning and analysis. Not betting advice.
+
+## Hosting (runs without your laptop)
+
+The API, the pollers and SQLite run on **Fly.io**: one always-on `shared-cpu-1x` machine with 512 MB of memory, plus a 1 GB volume. That costs about $3–5 a month. The Vercel front end calls it at `https://late-scratch-nba.fly.dev`. If the API is down, it falls back to the frozen snapshot.
+
+```powershell
+fly launch --no-deploy --copy-config      # once: creates the app from fly.toml
+fly volumes create nba_data --size 1 --region iad
+fly secrets set X_BEARER_TOKEN=...        # optional; never committed
+fly deploy                                # builds the Dockerfile remotely
+```
+
+- Every morning at 10:00 UTC, the server adds the previous night's final scores (from ESPN), refits Elo and the logistic model, and re-prices the games. Player stats refresh too if stats.nba.com answers, which it often doesn't from cloud IPs.
+- Browsers can call the API only from `CORS_ORIGINS`.
+- Per-IP limits: 60 requests a minute, and 3 open streams. They use Fly's `Fly-Client-IP` header, so a spoofed `X-Forwarded-For` doesn't help.
+- The container runs as a non-root user. The inject endpoint is off in Production.

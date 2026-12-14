@@ -111,9 +111,12 @@ function GameDetail({ g, coef, fmt }: { g: GameView; coef: number; fmt: OddsForm
 /** Step chart of P(home win) over time. Hover or arrow keys to inspect each move and the news behind it. */
 function Timeline({ g }: { g: GameView }) {
   const pts: HistoryPoint[] = g.history.length ? g.history : [{ time: new Date().toISOString(), p: g.pHome, note: null, source: null, player: null, status: null }]
-  const [hover, setHover] = useState(pts.length - 1)
   const W = 640, H = 170, padX = 34, padY = 16
   const x = (i: number) => padX + (pts.length === 1 ? (W - 2 * padX) / 2 : (i * (W - 2 * padX)) / (pts.length - 1))
+  // the circle glides with the pointer; the readout shows the step (news item) it is sitting on
+  const [mx, setMx] = useState(() => x(pts.length - 1))
+  let hover = 0
+  pts.forEach((_, i) => { if (x(i) <= mx + 0.5) hover = i })
   const y = (p: number) => H - padY - p * (H - 2 * padY)
   let d = `M${x(0)},${y(pts[0].p)}`
   for (let i = 1; i < pts.length; i++) d += ` H${x(i)} V${y(pts[i].p)}`
@@ -134,15 +137,13 @@ function Timeline({ g }: { g: GameView }) {
       <svg viewBox={`0 0 ${W} ${H}`} className="tl-svg" role="img" aria-label="win probability timeline"
         tabIndex={0}
         onKeyDown={e => {
-          if (e.key === 'ArrowLeft') setHover(h => Math.max(0, h - 1))
-          if (e.key === 'ArrowRight') setHover(h => Math.min(pts.length - 1, h + 1))
+          if (e.key === 'ArrowLeft') setMx(x(Math.max(0, hover - 1)))
+          if (e.key === 'ArrowRight') setMx(x(Math.min(pts.length - 1, hover + 1)))
         }}
         onMouseMove={e => {
           const r = e.currentTarget.getBoundingClientRect()
           const px = ((e.clientX - r.left) / r.width) * W
-          let best = 0
-          pts.forEach((_, i) => { if (Math.abs(x(i) - px) < Math.abs(x(best) - px)) best = i })
-          setHover(best)
+          setMx(Math.min(x(pts.length - 1), Math.max(x(0), px)))
         }}>
         {[0.25, 0.5, 0.75].map(v => (
           <g key={v}>
@@ -155,8 +156,7 @@ function Timeline({ g }: { g: GameView }) {
         {pts.map((h, i) => h.player && (
           <circle key={i} cx={x(i)} cy={y(h.p)} r={h.note === 'baseline' ? 2.5 : 4.5} className={`tl-dot tag-${h.status} ${h.note === 'baseline' ? 'base' : ''}`} />
         ))}
-        <line x1={x(hover)} x2={x(hover)} y1={padY} y2={H - padY} className="tl-cursor" />
-        <circle cx={x(hover)} cy={y(cur.p)} r={6} className="tl-knob" />
+        <circle cx={mx} cy={y(cur.p)} r={7} className="tl-knob" />
       </svg>
     </div>
   )

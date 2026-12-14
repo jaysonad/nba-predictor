@@ -36,10 +36,13 @@ public static class HistoricalData
             all.AddRange(games);
             await Task.Delay(Pause, ct);
         }
-        Csv.Write(Settings.GamesCsv, ["game_id", "date", "season", "home", "away", "home_pts", "away_pts"],
-            all.OrderBy(g => g.Date).ThenBy(g => g.GameId)
-               .Select(g => new object[] { g.GameId, g.Date.ToString("yyyy-MM-dd"), g.Season, g.Home, g.Away, g.HomePts, g.AwayPts }));
+        SaveGames(all);
     }
+
+    public static void SaveGames(IEnumerable<Game> games) =>
+        Csv.Write(Settings.GamesCsv, ["game_id", "date", "season", "home", "away", "home_pts", "away_pts"],
+            games.OrderBy(g => g.Date).ThenBy(g => g.GameId)
+               .Select(g => new object[] { g.GameId, g.Date.ToString("yyyy-MM-dd"), g.Season, g.Home, g.Away, g.HomePts, g.AwayPts }));
 
     public static List<Game> LoadGames() =>
         Csv.Read(Settings.GamesCsv).Select(r => new Game(r["game_id"], DateOnly.Parse(r["date"]), (int)r.D("season"),

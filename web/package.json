@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "build:snapshot": "tsc -b && vite build --mode snapshot"
+    "build:snapshot": "tsc -b && vite build --mode snapshot",
+    "build:hosted": "tsc -b && vite build --mode hosted"
   },
   "dependencies": {
     "react": "^19.3.1",

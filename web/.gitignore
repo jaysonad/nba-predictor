@@ -25,3 +25,6 @@ dist-ssr
 
 .vercel
 .env*
+# public build modes (no secrets)
+!.env.snapshot
+!.env.hosted

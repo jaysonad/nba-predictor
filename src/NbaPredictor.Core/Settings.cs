@@ -8,7 +8,7 @@ namespace NbaPredictor.Core;
 public static partial class Settings
 {
     public const int FirstSeason = 2013;                 // 2013-14 (seasons named by start year)
-    public const int CurrentSeason = 2026;               // 2026-27
+    public static int CurrentSeason => SeasonOf(DateOnly.FromDateTime(TodayEastern()));   // e.g. 2026 = 2026-27
     public static readonly int[] TestSeasons = [2022, 2023, 2024, 2025];  // held out, never fit on
     public const int WarmupSeasons = 1;
 
@@ -30,6 +30,28 @@ public static partial class Settings
     public static string MetricsJson => Path.Combine(DataDir, "metrics.json");
     public static string DbPath => Path.Combine(DataDir, "live.sqlite3");
     public static string PlayersCsv(int season) => Path.Combine(DataDir, $"players_{season}.csv");
+
+    /// <summary>
+    /// Hosted mode: the image ships the trained model and CSVs in NBA_SEED_DIR, and the data dir is a
+    /// persistent volume. Copy a seed file over only when it is missing or the seed is newer
+    /// (a new deploy), so nightly updates written to the volume survive restarts.
+    /// </summary>
+    public static void SeedDataDir()
+    {
+        var seed = Environment.GetEnvironmentVariable("NBA_SEED_DIR");
+        if (string.IsNullOrWhiteSpace(seed) || !Directory.Exists(seed)) return;
+        foreach (var src in Directory.EnumerateFiles(seed))
+        {
+            var name = Path.GetFileName(src);
+            if (!(name.EndsWith(".csv") || name.EndsWith(".json"))) continue;
+            var dst = Path.Combine(DataDir, name);
+            if (!File.Exists(dst) || File.GetLastWriteTimeUtc(src) > File.GetLastWriteTimeUtc(dst))
+                File.Copy(src, dst, overwrite: true);
+        }
+    }
+
+    /// <summary>NBA seasons are named by the year they start (October).</summary>
+    public static int SeasonOf(DateOnly d) => d.Month >= 8 ? d.Year : d.Year - 1;
 
     public static string SeasonStr(int start) => $"{start}-{(start + 1) % 100:00}";
 

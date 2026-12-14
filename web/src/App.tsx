@@ -6,7 +6,7 @@ import { loadChoice, loadList, save } from './storage'
 import { team } from './teams'
 import type { GameView } from './types'
 import { HowView, ModelView } from './Views'
-import { SNAPSHOT, useLive } from './useLive'
+import { useLive } from './useLive'
 
 type View = 'games' | 'model' | 'how'
 type Filter = 'all' | 'injuries' | 'close' | 'moved'
@@ -17,7 +17,8 @@ const GAME_ID = /^[0-9A-Za-z]{1,20}$/
 const FALLBACK_COEF = 0.53
 
 export default function App() {
-  const { state, metrics, error, connected } = useLive()
+  const { state, metrics, error, connected, mode } = useLive()
+  const SNAPSHOT = mode === 'snapshot'
   const [view, setView] = useState<View>('games')
   const [fmt, setFmt] = useState<OddsFormat>(() => loadChoice('ls.fmt', FORMATS, 'pct'))
   const [tracked, setTracked] = useState<string[]>(() => loadList('ls.tracked', id => GAME_ID.test(id)))
